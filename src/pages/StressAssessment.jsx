@@ -141,17 +141,17 @@ const StressAssessment = () => {
             level = 'Low'; color = 'from-green-500 to-emerald-600'; stressPercentage = 25;
             description = "Your stress levels are well-managed. You're handling life's challenges effectively.";
             recommendations = ['Continue your current wellness practices', 'Maintain regular exercise and sleep routines'];
-            recommendedVideos = [{ id: 'morning-meditation', title: 'Morning Meditation', duration: '8 min', thumbnail: '🌅', description: 'Start your day with mindful awareness' }];
+            recommendedVideos = [{ id: 'morning-meditation', title: 'Morning Meditation', duration: '8 min', thumbnail: 'sunrise', description: 'Start your day with mindful awareness' }];
         } else if (totalScore <= 26) {
             level = 'Moderate'; color = 'from-yellow-500 to-orange-600'; stressPercentage = 55;
             description = "You're experiencing moderate stress. Some areas may feel challenging, and it's important to focus on stress management.";
             recommendations = ['Regular VR therapy sessions recommended', 'Focus on stress management techniques'];
-            recommendedVideos = [{ id: 'stress-relief', title: 'Deep Stress Relief', duration: '12 min', thumbnail: '🌊', description: 'Immersive ocean environment for relaxation' }];
+            recommendedVideos = [{ id: 'stress-relief', title: 'Deep Stress Relief', duration: '12 min', thumbnail: 'ocean', description: 'Immersive ocean environment for relaxation' }];
         } else {
             level = 'High'; color = 'from-red-500 to-pink-600'; stressPercentage = 85;
             description = "You're experiencing high levels of perceived stress. This is significant and requires immediate attention.";
             recommendations = ['Immediate stress management intervention recommended', 'Daily VR therapy sessions highly beneficial'];
-            recommendedVideos = [{ id: 'stress-relief', title: 'Deep Stress Relief', duration: '12 min', thumbnail: '🌊', description: 'Intensive relaxation therapy' }];
+            recommendedVideos = [{ id: 'stress-relief', title: 'Deep Stress Relief', duration: '12 min', thumbnail: 'ocean', description: 'Intensive relaxation therapy' }];
         }
         
         const result = { score: totalScore, level, color, description, recommendations, stressPercentage, maxScore: 40, category: level === 'Low' ? '0-13' : level === 'Moderate' ? '14-26' : '27-40', recommendedVideos };
@@ -258,7 +258,13 @@ const StressAssessment = () => {
                                         {stressLevel.recommendedVideos.map((video, index) => (
                                             <button key={video.id} onClick={() => navigate(`/therapy/${video.id}`)} className="w-full glass p-4 rounded-xl hover:bg-white/10 transition-all hover:scale-105 transform text-left group rec-slide" style={{ animationDelay: `${0.5 + index * 0.1}s` }}>
                                                 <div className="flex items-center space-x-4">
-                                                    <div className="text-4xl">{video.thumbnail}</div>
+                                                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-vyoma-purple to-vyoma-pink flex items-center justify-center flex-shrink-0">
+                                                        {video.thumbnail === 'sunrise' ? (
+                                                            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                                        ) : (
+                                                            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" /></svg>
+                                                        )}
+                                                    </div>
                                                     <div className="flex-1">
                                                         <h4 className="text-white font-semibold mb-1 group-hover:text-vyoma-green transition-colors">{video.title}</h4>
                                                         <p className="text-gray-400 text-xs mb-2">{video.description}</p>

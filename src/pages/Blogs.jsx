@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 import Card from '../components/Card';
+import Footer from '../components/Footer';
 import GridBackground from '../components/GridBackground';
+import Navbar from '../components/Navbar';
 
 const Blogs = () => {
   const [filter, setFilter] = useState('all');
@@ -142,6 +142,39 @@ const Blogs = () => {
       image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=800',
       readTime: '10 min read',
       author: 'Dr. Robert Chang'
+    },
+    {
+      id: 13,
+      title: 'VR Safety Guidelines: Essential Tips for Adults',
+      excerpt: 'Comprehensive guide to using VR safely, including motion sickness prevention, session duration, and health precautions for adult users.',
+      category: 'wellness',
+      source: 'VR Safety Institute',
+      date: '2025-01-18',
+      image: 'https://images.unsplash.com/photo-1593508512255-86ab42a8e620?w=800',
+      readTime: '8 min read',
+      author: 'Dr. Karen Mitchell'
+    },
+    {
+      id: 14,
+      title: 'Protecting Young Minds: VR Usage Guidelines for Children',
+      excerpt: 'Expert recommendations on age-appropriate VR use, parental supervision, session limits, and developmental considerations for children and adolescents.',
+      category: 'wellness',
+      source: 'Pediatric Digital Health',
+      date: '2025-01-16',
+      image: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=800',
+      readTime: '10 min read',
+      author: 'Dr. Lisa Thompson'
+    },
+    {
+      id: 15,
+      title: 'Understanding Motion Sickness in VR: Prevention and Solutions',
+      excerpt: 'Learn why VR motion sickness occurs, who is most susceptible, and proven techniques to minimize discomfort during therapeutic VR experiences.',
+      category: 'research',
+      source: 'Virtual Reality Health Journal',
+      date: '2025-01-14',
+      image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800',
+      readTime: '9 min read',
+      author: 'Dr. Marcus Chen'
     }
   ];
 

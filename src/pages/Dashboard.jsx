@@ -6,10 +6,9 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Card from '../components/Card';
 import GridBackground from '../components/GridBackground';
+import { useAuth } from '../context/AuthContext';
 
 import { therapySessions as allTherapySessions } from './TherapySelection'; 
-
-const useAuth = () => ({ user: { name: 'Friend' } });
 
 const PlayIcon = React.memo(() => <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>);
 const ChevronLeftIcon = React.memo(() => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>);
@@ -182,7 +181,7 @@ const Dashboard = () => {
             <main className="pt-28 pb-20 px-6">
                 <div className="max-w-7xl mx-auto">
                     <header className="mb-8">
-                        <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">Welcome back, <span className="gradient-text">{user?.name || 'Friend'}</span></h1>
+                        <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">Welcome back, <span className="gradient-text">{user?.displayName || user?.email?.split('@')[0] || 'Friend'}</span></h1>
                         <p className="text-xl text-gray-400">Your immersive wellness journey continues here.</p>
                     </header>
 

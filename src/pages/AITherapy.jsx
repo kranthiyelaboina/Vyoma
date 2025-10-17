@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import GridBackground from '../components/GridBackground';
+import { GoogleGenAI } from '@google/genai';
 
 const AITherapy = () => {
-  const [mode, setMode] = useState('voice'); // 'voice' or 'chat'
+  const [mode, setMode] = useState('voice'); 
   const [isFlipping, setIsFlipping] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -16,16 +17,6 @@ const AITherapy = () => {
   const messagesEndRef = useRef(null);
   const intervalRef = useRef(null);
 
-  // Auto-scroll to bottom of messages
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [conversation]);
-
-  // Wave animation for voice mode
   useEffect(() => {
     if (isListening && mode === 'voice') {
       intervalRef.current = setInterval(() => {
@@ -114,27 +105,68 @@ const AITherapy = () => {
     const newConversation = [...conversation, { role: 'user', text: message }];
     setConversation(newConversation);
 
-    // Simulate AI response (in production, this would call an AI API)
-    setTimeout(() => {
-      const responses = [
-        "I hear you. That sounds like it's been really challenging. Can you tell me more about what you're experiencing?",
-        "Thank you for sharing that with me. It takes courage to open up. How long have you been feeling this way?",
-        "I understand. Those feelings are completely valid. What do you think might help you feel better right now?",
-        "That's a lot to process. Remember, it's okay to take things one step at a time. What's one small thing you could do today to care for yourself?",
-        "I'm here with you through this. Would you like to try a breathing exercise together, or would you prefer to keep talking?"
-      ];
+    // Call Gemini using the official SDK
+    try {
+      // Initialize the GoogleGenAI client with API key from environment
+      const ai = new GoogleGenAI({
+        apiKey: import.meta.env.VITE_GEMINI_API_KEY
+      });
+
+      // Build context with system instruction and conversation history
+      const systemInstruction = `You are Vyoma, an empathetic therapist who speaks casually like a close friend. Always be sympathetic, cheer the user up when they're down, never use special formatting or characters (no asterisks, underscores, or markdown). Reply in plain text only, keep responses under 100 words. Keep language warm, supportive, and casual.`;
       
-      const aiResponse = responses[Math.floor(Math.random() * responses.length)];
+      // Build the full prompt with context
+      const promptText = `${systemInstruction}\n\nUser: ${message}\n\nVyoma (respond warmly and supportively):`;
+
+      // Generate content using the SDK
+      const response = await ai.models.generateContent({
+        model: "gemini-2.0-flash-exp",
+        contents: promptText,
+      });
+
+      // Extract the text from response
+      let rawText = '';
+      if (response && response.text) {
+        rawText = response.text;
+      } else if (response?.response?.text) {
+        rawText = response.response.text;
+      } else {
+        console.warn('Unexpected response format:', response);
+        rawText = '';
+      }
+
+      // Sanitize: remove markdown and special characters like asterisks, backticks, underscores
+      const sanitize = (s) => {
+        if (!s) return '';
+        // Remove common markdown characters
+        let out = s.replace(/[\*`_~>/#\[\]]+/g, '');
+        // Collapse multiple spaces/newlines
+        out = out.replace(/\s+/g, ' ').trim();
+        // Ensure no asterisks remain
+        out = out.replace(/\*/g, '');
+        // Truncate to 100 words
+        const words = out.split(' ');
+        if (words.length > 100) {
+          out = words.slice(0, 100).join(' ');
+        }
+        return out;
+      };
+
+      const aiResponse = sanitize(rawText) || "Thanks for sharing — I'm listening. Tell me more when you're ready.";
       setConversation(prev => [...prev, { role: 'ai', text: aiResponse }]);
-      
+
       // Speak the response in voice mode
       if (mode === 'voice' && 'speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(aiResponse);
-        utterance.rate = 0.9;
+        utterance.rate = 0.95;
         utterance.pitch = 1;
         window.speechSynthesis.speak(utterance);
       }
-    }, 1500);
+    } catch (err) {
+      console.error('Error calling Gemini:', err);
+      const fallback = "I'm having a little trouble right now, but I'm here for you — tell me more about what's going on.";
+      setConversation(prev => [...prev, { role: 'ai', text: fallback }]);
+    }
   };
 
   const handleTextSubmit = (e) => {

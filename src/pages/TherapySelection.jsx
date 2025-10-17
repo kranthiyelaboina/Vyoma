@@ -6,332 +6,330 @@ import Card from '../components/Card';
 import SpotlightCard from '../components/SpotlightCard';
 import GridBackground from '../components/GridBackground';
 
+export const therapySessions = [ 
+  {
+    id: 'open-ocean-sunrise',
+    title: 'Open Ocean Sunrise',
+    description: 'Experience the serenity of sunrise over the open ocean',
+    duration: '20 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'TMZFkUyFU70',
+    thumbnail: 'https://img.youtube.com/vi/TMZFkUyFU70/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1850
+  },
+  {
+    id: 'beach-gentle-waves',
+    title: 'Beach with Gentle Waves',
+    description: 'Relax on a peaceful beach with soothing wave sounds',
+    duration: '18 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'ip4lZ_v7fU0',
+    thumbnail: 'https://img.youtube.com/vi/ip4lZ_v7fU0/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1720
+  },
+  {
+    id: 'grass-fields',
+    title: 'Peaceful Grass Fields',
+    description: 'Find tranquility in vast, serene grass fields',
+    duration: '16 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'm3woKDCPxYE',
+    thumbnail: 'https://img.youtube.com/vi/m3woKDCPxYE/maxresdefault.jpg',
+    rating: 4.7,
+    sessions: 1540
+  },
+  {
+    id: 'swallows-flying',
+    title: 'Swallows Flying',
+    description: 'Watch graceful swallows in flight for meditation',
+    duration: '15 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: '6KjtLUUlS44',
+    thumbnail: 'https://img.youtube.com/vi/6KjtLUUlS44/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1380
+  },
+  {
+    id: 'vr-forest-walk',
+    title: 'VR Forest Walk',
+    description: 'Take a peaceful stroll through tranquil forest environments',
+    duration: '18 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'G_gmoSejUxU',
+    thumbnail: 'https://img.youtube.com/vi/G_gmoSejUxU/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1690
+  },
+  {
+    id: 'animals-up-close',
+    title: 'Animals Up Close Relaxation',
+    description: 'Connect with nature through peaceful animal encounters',
+    duration: '14 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'rS3_-3XpDg4',
+    thumbnail: 'https://img.youtube.com/vi/rS3_-3XpDg4/maxresdefault.jpg',
+    rating: 4.7,
+    sessions: 1120
+  },
+  {
+    id: 'vr-zoo-stress-relief',
+    title: 'VR Zoo Stress Relief',
+    description: 'Visit exotic animals in immersive VR for stress reduction',
+    duration: '17 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'NCZfq5KRrkE',
+    thumbnail: 'https://img.youtube.com/vi/NCZfq5KRrkE/maxresdefault.jpg',
+    rating: 4.7,
+    sessions: 890
+  },
+  {
+    id: 'underwater-meditation',
+    title: 'Underwater Meditation Experience',
+    description: 'Dive deep into tranquility with immersive underwater environments',
+    duration: '19 min',
+    difficulty: 'Intermediate',
+    category: 'nature',
+    videoId: 'aePXpV8Z10Y',
+    thumbnail: 'https://img.youtube.com/vi/aePXpV8Z10Y/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1150
+  },
+  {
+    id: 'mountain-sunrise',
+    title: 'Mountain Sunrise Meditation',
+    description: 'Witness breathtaking mountain sunrises for spiritual awakening',
+    duration: '21 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'Gly33EsAROY',
+    thumbnail: 'https://img.youtube.com/vi/Gly33EsAROY/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1320
+  },
+  {
+    id: 'zen-garden',
+    title: 'Zen Garden Mindfulness',
+    description: 'Experience tranquility in traditional Japanese zen gardens',
+    duration: '17 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'UUqGeb5-PdM',
+    thumbnail: 'https://img.youtube.com/vi/UUqGeb5-PdM/maxresdefault.jpg',
+    rating: 4.7,
+    sessions: 980
+  },
+  {
+    id: 'tropical-rain',
+    title: 'Tropical Rain Sounds',
+    description: 'Let tropical rain sounds wash away your stress',
+    duration: '26 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'iPwlNh48eYk',
+    thumbnail: 'https://img.youtube.com/vi/iPwlNh48eYk/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1560
+  },
+  {
+    id: 'desert-sunset',
+    title: 'Desert Sunset Meditation',
+    description: 'Find inner peace with stunning desert sunset views',
+    duration: '18 min',
+    difficulty: 'Beginner',
+    category: 'nature',
+    videoId: 'ELQh3z4KrXk',
+    thumbnail: 'https://img.youtube.com/vi/ELQh3z4KrXk/maxresdefault.jpg',
+    rating: 4.7,
+    sessions: 890
+  },
+  {
+    id: 'crystal-cave',
+    title: 'Crystal Cave Meditation',
+    description: 'Meditate in mystical crystal caverns for energy healing',
+    duration: '20 min',
+    difficulty: 'Advanced',
+    category: 'nature',
+    videoId: 'GrrJ349SGXY',
+    thumbnail: 'https://img.youtube.com/vi/GrrJ349SGXY/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1100
+  },
+  
+  // Guided Meditation
+  {
+    id: 'immersive-guided-meditation',
+    title: 'Immersive Guided Meditation',
+    description: 'Deep meditation experience with professional voice guidance',
+    duration: '22 min',
+    difficulty: 'Intermediate',
+    category: 'guided-meditation',
+    videoId: 'xsTpur1pIuk',
+    thumbnail: 'https://img.youtube.com/vi/xsTpur1pIuk/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1340
+  },
+  {
+    id: 'guided-meditation-lake',
+    title: 'Guided Meditation Near Lake',
+    description: 'Find peace beside serene lakeside environments',
+    duration: '16 min',
+    difficulty: 'Beginner',
+    category: 'guided-meditation',
+    videoId: '3G57zlHB8Zs',
+    thumbnail: 'https://img.youtube.com/vi/3G57zlHB8Zs/maxresdefault.jpg',
+    rating: 4.7,
+    sessions: 1250
+  },
+  {
+    id: 'meditation-ocean-view',
+    title: 'Meditation Ocean View',
+    description: 'Meditate with stunning ocean vistas and calming waves',
+    duration: '18 min',
+    difficulty: 'Intermediate',
+    category: 'guided-meditation',
+    videoId: 'QfvgLu7ZlXc',
+    thumbnail: 'https://img.youtube.com/vi/QfvgLu7ZlXc/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1470
+  },
+  {
+    id: 'guided-meditation-sea',
+    title: 'Guided Meditation By Sea',
+    description: 'Seaside meditation for ultimate relaxation and peace',
+    duration: '20 min',
+    difficulty: 'Intermediate',
+    category: 'guided-meditation',
+    videoId: 'mC0W7P2STqg',
+    thumbnail: 'https://img.youtube.com/vi/mC0W7P2STqg/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1380
+  },
+  
+  // Relaxation
+  {
+    id: 'vr-waterfall-relaxation',
+    title: 'VR Waterfall Relaxation',
+    description: 'Immerse yourself in peaceful waterfall scenery for deep relaxation',
+    duration: '15 min',
+    difficulty: 'Beginner',
+    category: 'relaxation',
+    videoId: '7AkbUfZjS5k',
+    thumbnail: 'https://img.youtube.com/vi/7AkbUfZjS5k/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1580
+  },
+  {
+    id: 'calming-guided-relaxation',
+    title: 'Calming Guided Relaxation',
+    description: 'Gentle guidance to help you achieve complete mental calmness',
+    duration: '20 min',
+    difficulty: 'Beginner',
+    category: 'relaxation',
+    videoId: 'c5ktpqERTrQ',
+    thumbnail: 'https://img.youtube.com/vi/c5ktpqERTrQ/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1420
+  },
+  {
+    id: 'chakra-healing',
+    title: 'Chakra Healing Balance Cleanse',
+    description: 'Align and balance your chakras for complete energy harmony',
+    duration: '30 min',
+    difficulty: 'Advanced',
+    category: 'relaxation',
+    videoId: 'TU2a3jIrOls',
+    thumbnail: 'https://img.youtube.com/vi/TU2a3jIrOls/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 980
+  },
+  {
+    id: 'deep-breathing',
+    title: 'Deep Breathing Therapy',
+    description: 'Master breathing techniques for anxiety relief',
+    duration: '15 min',
+    difficulty: 'Beginner',
+    category: 'relaxation',
+    videoId: 'hsFueS6PN3k',
+    thumbnail: 'https://img.youtube.com/vi/hsFueS6PN3k/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1420
+  },
+  
+  // Sleep
+  {
+    id: 'gentle-stream-sleep',
+    title: 'Gentle Stream for Sleep',
+    description: 'Drift off to peaceful sleep with flowing stream sounds',
+    duration: '30 min',
+    difficulty: 'Beginner',
+    category: 'sleep',
+    videoId: 'KwlFkPFa1RU',
+    thumbnail: 'https://img.youtube.com/vi/KwlFkPFa1RU/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 2340
+  },
+  {
+    id: 'vr-calming-sleep',
+    title: 'VR Calming Sleep Relaxation',
+    description: 'Drift into peaceful sleep with soothing VR environments',
+    duration: '25 min',
+    difficulty: 'Beginner',
+    category: 'sleep',
+    videoId: 'XucTpkjQQLc',
+    thumbnail: 'https://img.youtube.com/vi/XucTpkjQQLc/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 2130
+  },
+  {
+    id: 'aurora-lights',
+    title: 'Aurora Lights Therapy',
+    description: 'Heal your mind under the magical northern lights',
+    duration: '23 min',
+    difficulty: 'Intermediate',
+    category: 'sleep',
+    videoId: 'GZMJlvMiASc',
+    thumbnail: 'https://img.youtube.com/vi/GZMJlvMiASc/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1240
+  },
+  {
+    id: 'peaceful-countryside',
+    title: 'Peaceful Countryside Retreat',
+    description: 'Escape to serene countryside landscapes for deep relaxation',
+    duration: '22 min',
+    difficulty: 'Beginner',
+    category: 'sleep',
+    videoId: 'kUNQlH8TyoY',
+    thumbnail: 'https://img.youtube.com/vi/kUNQlH8TyoY/maxresdefault.jpg',
+    rating: 4.8,
+    sessions: 1380
+  },
+  {
+    id: 'cosmic-journey',
+    title: 'Cosmic Journey Relaxation',
+    description: 'Explore the cosmos and find peace in the vastness of space',
+    duration: '24 min',
+    difficulty: 'Advanced',
+    category: 'sleep',
+    videoId: '3offgJ5kSM0',
+    thumbnail: 'https://img.youtube.com/vi/3offgJ5kSM0/maxresdefault.jpg',
+    rating: 4.9,
+    sessions: 1050
+  },
+];
+
 const TherapySelection = () => {
   const [filter, setFilter] = useState('all');
   const navigate = useNavigate();
-
-  const therapySessions = [
-    // Nature
-
-    {
-      id: 'open-ocean-sunrise',
-      title: 'Open Ocean Sunrise',
-      description: 'Experience the serenity of sunrise over the open ocean',
-      duration: '20 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'TMZFkUyFU70',
-      thumbnail: 'https://img.youtube.com/vi/TMZFkUyFU70/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1850
-    },
-    {
-      id: 'beach-gentle-waves',
-      title: 'Beach with Gentle Waves',
-      description: 'Relax on a peaceful beach with soothing wave sounds',
-      duration: '18 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'ip4lZ_v7fU0',
-      thumbnail: 'https://img.youtube.com/vi/ip4lZ_v7fU0/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1720
-    },
-    {
-      id: 'grass-fields',
-      title: 'Peaceful Grass Fields',
-      description: 'Find tranquility in vast, serene grass fields',
-      duration: '16 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'm3woKDCPxYE',
-      thumbnail: 'https://img.youtube.com/vi/m3woKDCPxYE/maxresdefault.jpg',
-      rating: 4.7,
-      sessions: 1540
-    },
-    {
-      id: 'swallows-flying',
-      title: 'Swallows Flying',
-      description: 'Watch graceful swallows in flight for meditation',
-      duration: '15 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: '6KjtLUUlS44',
-      thumbnail: 'https://img.youtube.com/vi/6KjtLUUlS44/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1380
-    },
-    {
-      id: 'vr-forest-walk',
-      title: 'VR Forest Walk',
-      description: 'Take a peaceful stroll through tranquil forest environments',
-      duration: '18 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'G_gmoSejUxU',
-      thumbnail: 'https://img.youtube.com/vi/G_gmoSejUxU/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1690
-    },
-    {
-      id: 'animals-up-close',
-      title: 'Animals Up Close Relaxation',
-      description: 'Connect with nature through peaceful animal encounters',
-      duration: '14 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'rS3_-3XpDg4',
-      thumbnail: 'https://img.youtube.com/vi/rS3_-3XpDg4/maxresdefault.jpg',
-      rating: 4.7,
-      sessions: 1120
-    },
-    {
-      id: 'vr-zoo-stress-relief',
-      title: 'VR Zoo Stress Relief',
-      description: 'Visit exotic animals in immersive VR for stress reduction',
-      duration: '17 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'NCZfq5KRrkE',
-      thumbnail: 'https://img.youtube.com/vi/NCZfq5KRrkE/maxresdefault.jpg',
-      rating: 4.7,
-      sessions: 890
-    },
-    {
-      id: 'underwater-meditation',
-      title: 'Underwater Meditation Experience',
-      description: 'Dive deep into tranquility with immersive underwater environments',
-      duration: '19 min',
-      difficulty: 'Intermediate',
-      category: 'nature',
-      videoId: 'aePXpV8Z10Y',
-      thumbnail: 'https://img.youtube.com/vi/aePXpV8Z10Y/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1150
-    },
-    {
-      id: 'mountain-sunrise',
-      title: 'Mountain Sunrise Meditation',
-      description: 'Witness breathtaking mountain sunrises for spiritual awakening',
-      duration: '21 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'Gly33EsAROY',
-      thumbnail: 'https://img.youtube.com/vi/Gly33EsAROY/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1320
-    },
-    {
-      id: 'zen-garden',
-      title: 'Zen Garden Mindfulness',
-      description: 'Experience tranquility in traditional Japanese zen gardens',
-      duration: '17 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'UUqGeb5-PdM',
-      thumbnail: 'https://img.youtube.com/vi/UUqGeb5-PdM/maxresdefault.jpg',
-      rating: 4.7,
-      sessions: 980
-    },
-    {
-      id: 'tropical-rain',
-      title: 'Tropical Rain Sounds',
-      description: 'Let tropical rain sounds wash away your stress',
-      duration: '26 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'iPwlNh48eYk',
-      thumbnail: 'https://img.youtube.com/vi/iPwlNh48eYk/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1560
-    },
-    {
-      id: 'desert-sunset',
-      title: 'Desert Sunset Meditation',
-      description: 'Find inner peace with stunning desert sunset views',
-      duration: '18 min',
-      difficulty: 'Beginner',
-      category: 'nature',
-      videoId: 'ELQh3z4KrXk',
-      thumbnail: 'https://img.youtube.com/vi/ELQh3z4KrXk/maxresdefault.jpg',
-      rating: 4.7,
-      sessions: 890
-    },
-    {
-      id: 'crystal-cave',
-      title: 'Crystal Cave Meditation',
-      description: 'Meditate in mystical crystal caverns for energy healing',
-      duration: '20 min',
-      difficulty: 'Advanced',
-      category: 'nature',
-      videoId: 'GrrJ349SGXY',
-      thumbnail: 'https://img.youtube.com/vi/GrrJ349SGXY/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1100
-    },
-    
-    // Guided Meditation
-    {
-      id: 'immersive-guided-meditation',
-      title: 'Immersive Guided Meditation',
-      description: 'Deep meditation experience with professional voice guidance',
-      duration: '22 min',
-      difficulty: 'Intermediate',
-      category: 'guided-meditation',
-      videoId: 'xsTpur1pIuk',
-      thumbnail: 'https://img.youtube.com/vi/xsTpur1pIuk/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1340
-    },
-    {
-      id: 'guided-meditation-lake',
-      title: 'Guided Meditation Near Lake',
-      description: 'Find peace beside serene lakeside environments',
-      duration: '16 min',
-      difficulty: 'Beginner',
-      category: 'guided-meditation',
-      videoId: '3G57zlHB8Zs',
-      thumbnail: 'https://img.youtube.com/vi/3G57zlHB8Zs/maxresdefault.jpg',
-      rating: 4.7,
-      sessions: 1250
-    },
-    {
-      id: 'meditation-ocean-view',
-      title: 'Meditation Ocean View',
-      description: 'Meditate with stunning ocean vistas and calming waves',
-      duration: '18 min',
-      difficulty: 'Intermediate',
-      category: 'guided-meditation',
-      videoId: 'QfvgLu7ZlXc',
-      thumbnail: 'https://img.youtube.com/vi/QfvgLu7ZlXc/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1470
-    },
-    {
-      id: 'guided-meditation-sea',
-      title: 'Guided Meditation By Sea',
-      description: 'Seaside meditation for ultimate relaxation and peace',
-      duration: '20 min',
-      difficulty: 'Intermediate',
-      category: 'guided-meditation',
-      videoId: 'mC0W7P2STqg',
-      thumbnail: 'https://img.youtube.com/vi/mC0W7P2STqg/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1380
-    },
-    
-    // Relaxation
-    {
-      id: 'vr-waterfall-relaxation',
-      title: 'VR Waterfall Relaxation',
-      description: 'Immerse yourself in peaceful waterfall scenery for deep relaxation',
-      duration: '15 min',
-      difficulty: 'Beginner',
-      category: 'relaxation',
-      videoId: '7AkbUfZjS5k',
-      thumbnail: 'https://img.youtube.com/vi/7AkbUfZjS5k/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1580
-    },
-    {
-      id: 'calming-guided-relaxation',
-      title: 'Calming Guided Relaxation',
-      description: 'Gentle guidance to help you achieve complete mental calmness',
-      duration: '20 min',
-      difficulty: 'Beginner',
-      category: 'relaxation',
-      videoId: 'c5ktpqERTrQ',
-      thumbnail: 'https://img.youtube.com/vi/c5ktpqERTrQ/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1420
-    },
-    {
-      id: 'chakra-healing',
-      title: 'Chakra Healing Balance Cleanse',
-      description: 'Align and balance your chakras for complete energy harmony',
-      duration: '30 min',
-      difficulty: 'Advanced',
-      category: 'relaxation',
-      videoId: 'TU2a3jIrOls',
-      thumbnail: 'https://img.youtube.com/vi/TU2a3jIrOls/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 980
-    },
-    {
-      id: 'deep-breathing',
-      title: 'Deep Breathing Therapy',
-      description: 'Master breathing techniques for anxiety relief',
-      duration: '15 min',
-      difficulty: 'Beginner',
-      category: 'relaxation',
-      videoId: 'hsFueS6PN3k',
-      thumbnail: 'https://img.youtube.com/vi/hsFueS6PN3k/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1420
-    },
-    
-    // Sleep
-    {
-      id: 'gentle-stream-sleep',
-      title: 'Gentle Stream for Sleep',
-      description: 'Drift off to peaceful sleep with flowing stream sounds',
-      duration: '30 min',
-      difficulty: 'Beginner',
-      category: 'sleep',
-      videoId: 'KwlFkPFa1RU',
-      thumbnail: 'https://img.youtube.com/vi/KwlFkPFa1RU/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 2340
-    },
-    {
-      id: 'vr-calming-sleep',
-      title: 'VR Calming Sleep Relaxation',
-      description: 'Drift into peaceful sleep with soothing VR environments',
-      duration: '25 min',
-      difficulty: 'Beginner',
-      category: 'sleep',
-      videoId: 'XucTpkjQQLc',
-      thumbnail: 'https://img.youtube.com/vi/XucTpkjQQLc/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 2130
-    },
-    {
-      id: 'aurora-lights',
-      title: 'Aurora Lights Therapy',
-      description: 'Heal your mind under the magical northern lights',
-      duration: '23 min',
-      difficulty: 'Intermediate',
-      category: 'sleep',
-      videoId: 'GZMJlvMiASc',
-      thumbnail: 'https://img.youtube.com/vi/GZMJlvMiASc/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1240
-    },
-    {
-      id: 'peaceful-countryside',
-      title: 'Peaceful Countryside Retreat',
-      description: 'Escape to serene countryside landscapes for deep relaxation',
-      duration: '22 min',
-      difficulty: 'Beginner',
-      category: 'sleep',
-      videoId: 'kUNQlH8TyoY',
-      thumbnail: 'https://img.youtube.com/vi/kUNQlH8TyoY/maxresdefault.jpg',
-      rating: 4.8,
-      sessions: 1380
-    },
-    {
-      id: 'cosmic-journey',
-      title: 'Cosmic Journey Relaxation',
-      description: 'Explore the cosmos and find peace in the vastness of space',
-      duration: '24 min',
-      difficulty: 'Advanced',
-      category: 'sleep',
-      videoId: '3offgJ5kSM0',
-      thumbnail: 'https://img.youtube.com/vi/3offgJ5kSM0/maxresdefault.jpg',
-      rating: 4.9,
-      sessions: 1050
-    },
-  ];
 
   const categories = [
     { id: 'all', label: 'All Sessions' },
@@ -480,3 +478,4 @@ const TherapySelection = () => {
 };
 
 export default TherapySelection;
+//therapypage

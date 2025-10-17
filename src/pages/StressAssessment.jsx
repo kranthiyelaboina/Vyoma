@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import GridBackground from '../components/GridBackground';
 
 const StressAssessment = () => {
@@ -114,16 +114,68 @@ const StressAssessment = () => {
       id: 10,
       text: "How often have you felt difficulties were piling up so high that you could not overcome them?",
       reverse: false
+    },
+    {
+      id: 11,
+      text: "How often have you felt overwhelmed by your responsibilities?",
+      reverse: false
+    },
+    {
+      id: 12,
+      text: "How often have you been able to maintain a positive outlook on life?",
+      reverse: true
+    },
+    {
+      id: 13,
+      text: "How often have you experienced physical symptoms of stress (headaches, tension, fatigue)?",
+      reverse: false
+    },
+    {
+      id: 14,
+      text: "How often have you felt able to handle multiple tasks without feeling stressed?",
+      reverse: true
+    },
+    {
+      id: 15,
+      text: "How often have you had trouble relaxing or unwinding?",
+      reverse: false
+    },
+    {
+      id: 16,
+      text: "How often have you felt satisfied with how you handled difficult situations?",
+      reverse: true
+    },
+    {
+      id: 17,
+      text: "How often have you felt anxious about the future?",
+      reverse: false
+    },
+    {
+      id: 18,
+      text: "How often have you been able to concentrate on tasks without difficulty?",
+      reverse: true
+    },
+    {
+      id: 19,
+      text: "How often have you felt emotionally drained or exhausted?",
+      reverse: false
+    },
+    {
+      id: 20,
+      text: "How often have you felt resilient and able to bounce back from setbacks?",
+      reverse: true
     }
   ];
 
   const shuffledQuestions = useMemo(() => {
+    // Shuffle all 20 questions
     const shuffled = [...baseQuestions];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    return shuffled;
+    // Select only the first 10 questions randomly
+    return shuffled.slice(0, 10);
   }, []);
 
   const options = [
@@ -289,6 +341,41 @@ const StressAssessment = () => {
       ...result,
       date: new Date().toISOString()
     }));
+
+    // TODO: Send assessment results to backend
+    // Future API integration:
+    // const assessmentData = {
+    //   username: user.username,
+    //   email: user.email,
+    //   score: totalScore,
+    //   level: level,
+    //   stressPercentage: stressPercentage,
+    //   answeredQuestions: shuffledQuestions.map((q, idx) => ({
+    //     questionId: q.id,
+    //     questionText: q.text,
+    //     answer: finalAnswers[idx],
+    //     isReverse: q.reverse
+    //   })),
+    //   timestamp: new Date().toISOString(),
+    //   isRetake: isRetake
+    // };
+    // 
+    // try {
+    //   const response = await fetch('/api/stress-assessment', {
+    //     method: 'POST',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': `Bearer ${authToken}`
+    //     },
+    //     body: JSON.stringify(assessmentData)
+    //   });
+    //   
+    //   if (!response.ok) {
+    //     console.error('Failed to save assessment results');
+    //   }
+    // } catch (error) {
+    //   console.error('Error sending assessment data:', error);
+    // }
 
     setTimeout(() => {
       setShowResults(true);

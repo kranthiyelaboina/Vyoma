@@ -1,359 +1,393 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Card from '../components/Card';
 import GridBackground from '../components/GridBackground';
 
-const Dashboard = () => {
-  const { user } = useAuth();
-  const [stats, setStats] = useState({
-    sessionsCompleted: 12,
-    totalMinutes: 180,
-    currentStreak: 7,
-    stressReduction: 35
-  });
-  const [stressAssessment, setStressAssessment] = useState(null);
+import { therapySessions as allTherapySessions } from './TherapySelection'; 
 
-  useEffect(() => {
-    const savedAssessment = localStorage.getItem('stressAssessment');
-    if (savedAssessment) {
-      setStressAssessment(JSON.parse(savedAssessment));
+const useAuth = () => ({ user: { name: 'Friend' } });
+
+const PlayIcon = React.memo(() => <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>);
+const ChevronLeftIcon = React.memo(() => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>);
+const ChevronRightIcon = React.memo(() => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>);
+const BrainIcon = React.memo(() => <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.5c2.761 0 5 2.239 5 5s-2.239 5-5 5-5-2.239-5-5 2.239-5 5-5zM3.5 14.5c0-2.761 2.239-5 5-5h.5m8.5 0h.5c2.761 0 5 2.239 5 5s-2.239 5-5 5h-1.5m-6 0H8.5c-2.761 0-5-2.239-5-5zM12 14.5v-5" /></svg>);
+const CalendarIcon = React.memo(() => <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>);
+const RightArrowIcon = React.memo(() => <svg className="w-5 h-5 text-gray-500 hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>);
+const CheckCircleIcon = React.memo(() => <svg className="w-5 h-5 text-lime-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>);
+
+// Now using the imported 'allTherapySessions'
+const defaultRecommendations = [
+    allTherapySessions.find(s => s.id === 'vr-waterfall-relaxation'),
+    allTherapySessions.find(s => s.id === 'gentle-stream-sleep'),
+    allTherapySessions.find(s => s.id === 'open-ocean-sunrise'),
+    allTherapySessions.find(s => s.id === 'vr-forest-walk'), // Changed from 'forest-bathing-vr' to 'vr-forest-walk' as per TherapySelection.jsx
+].filter(Boolean);
+
+const highStressRecommendations = [
+    allTherapySessions.find(s => s.id === 'chakra-healing'),
+    allTherapySessions.find(s => s.id === 'deep-breathing'),
+    allTherapySessions.find(s => s.id === 'immersive-guided-meditation'),
+    allTherapySessions.find(s => s.id === 'vr-waterfall-relaxation'),
+].filter(Boolean);
+
+const stressChartData = [
+    { day: 'Mon', score: 28 }, { day: 'Tue', score: 25 }, { day: 'Wed', score: 26 },
+    { day: 'Thu', score: 22 }, { day: 'Fri', score: 12 }, { day: 'Sat', score: 20 },
+    { day: 'Sun', score: 18 },
+];
+
+const thingsToDoData = [
+    { time: 'Morning', title: 'Mindful Breathing', description: 'Start your day with a 5-minute deep breathing exercise.' },
+    { time: 'Afternoon', title: 'VR Nature Walk', description: 'Take a 15-minute break with an immersive forest therapy session.' },
+    { time: 'Evening', title: 'Gentle Sleep Scape', description: 'Prepare for restful sleep with a guided audio experience.' },
+];
+
+const getStressLevelDetails = (score) => {
+    if (score === null || score === undefined) {
+        return { category: 'N/A', description: 'Take an assessment to get started.', rawColor: '#A78BFA', changeColor: 'text-gray-400' };
     }
-  }, []);
+    if (score <= 13) {
+        return { category: 'Low Stress', description: 'Your stress level is low. Keep up the great work maintaining your mental balance!', rawColor: '#5EEAD4', changeColor: 'text-teal-400' };
+    }
+    if (score <= 26) {
+        return { category: 'Moderate Stress', description: 'You seem to be experiencing moderate stress. Our relaxation exercises can help you find calm.', rawColor: '#60A5FA', changeColor: 'text-blue-400' };
+    }
+    return { category: 'High Stress', description: 'Your results suggest high stress. We strongly recommend our guided meditations to help you de-stress.', rawColor: '#A78BFA', changeColor: 'text-violet-400' };
+};
 
-  const recentSessions = [
-    { id: 1, title: 'Guided Meditation', duration: '15 min', date: '2 hours ago', type: 'meditation' },
-    { id: 2, title: 'Anxiety Relief', duration: '10 min', date: 'Yesterday', type: 'therapy' },
-    { id: 3, title: 'Sleep Stories', duration: '20 min', date: '2 days ago', type: 'sleep' },
-  ];
+const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+        return (
+            <div className="bg-gray-800/80 backdrop-blur-sm border border-vyoma-purple/50 p-3 rounded-lg shadow-lg">
+                <p className="label text-white font-bold">{`Day: ${label}`}</p>
+                <p className="intro text-vyoma-purple">{`Stress Score: ${payload[0].value}`}</p>
+            </div>
+        );
+    }
+    return null;
+};
 
-  const recommendedSessions = [
-    { 
-      id: 'stress-relief', 
-      title: 'Deep Stress Relief', 
-      duration: '12 min', 
-      thumbnail: '🌊',
-      description: 'Immersive ocean environment for deep relaxation'
-    },
-    { 
-      id: 'morning-meditation', 
-      title: 'Morning Meditation', 
-      duration: '8 min', 
-      thumbnail: '🌅',
-      description: 'Start your day with mindful awareness'
-    },
-    { 
-      id: 'focus-boost', 
-      title: 'Focus Enhancement', 
-      duration: '10 min', 
-      thumbnail: '🎯',
-      description: 'Improve concentration and mental clarity'
-    },
-  ];
+const Dashboard = () => {
+    const { user } = useAuth();
+    const navigate = useNavigate();
 
-  return (
-    <GridBackground className="min-h-screen">
-      <Navbar transparent={true} />
+    const [stats, setStats] = useState({
+        sessionsCompleted: 12,
+        totalMinutes: 180,
+        currentStreak: 5,
+    });
+    
+    const [assessmentHistory, setAssessmentHistory] = useState([]);
+    const [recommendations, setRecommendations] = useState(defaultRecommendations);
+    const [weekOffset, setWeekOffset] = useState(0);
 
-      <div className="pt-28 pb-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          {/* Welcome Section */}
-          <div className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">
-              Welcome back, <span className="gradient-text">{user?.name || 'Friend'}</span>
-            </h1>
-            <p className="text-xl text-gray-400">
-              Continue your wellness journey
-            </p>
-          </div>
+    const latestAssessment = useMemo(() => assessmentHistory.length > 0 ? assessmentHistory[assessmentHistory.length - 1] : null, [assessmentHistory]);
+    const previousAssessment = useMemo(() => assessmentHistory.length > 1 ? assessmentHistory[assessmentHistory.length - 2] : null, [assessmentHistory]);
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-vyoma-purple to-vyoma-pink rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span className="text-3xl font-bold gradient-text">{stats.sessionsCompleted}</span>
-              </div>
-              <h3 className="text-white font-semibold">Sessions Completed</h3>
-              <p className="text-gray-400 text-sm mt-1">All time</p>
-            </Card>
+    useEffect(() => {
+        const savedHistory = localStorage.getItem('stressAssessmentHistory');
+        if (savedHistory) {
+            try {
+                const parsedHistory = JSON.parse(savedHistory);
+                if (!parsedHistory || parsedHistory.length === 0) {
+                    setAssessmentHistory([ { score: 28, date: '...'}, { score: 22, date: '...' }]);
+                } else {
+                    setAssessmentHistory(Array.isArray(parsedHistory) ? parsedHistory : []);
+                }
+            } catch (error) {
+                console.error("Failed to parse stress assessment history from localStorage", error);
+                localStorage.removeItem('stressAssessmentHistory');
+            }
+        } else {
+            setAssessmentHistory([ { score: 28, date: '...'}, { score: 22, date: '...' }]);
+        }
+    }, []);
 
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-vyoma-blue to-vyoma-teal rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <span className="text-3xl font-bold gradient-text">{stats.totalMinutes}</span>
-              </div>
-              <h3 className="text-white font-semibold">Total Minutes</h3>
-              <p className="text-gray-400 text-sm mt-1">Time in therapy</p>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-vyoma-green to-vyoma-lime rounded-xl flex items-center justify-center">
-                  <svg className="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
-                  </svg>
-                </div>
-                <span className="text-3xl font-bold gradient-text">{stats.currentStreak}</span>
-              </div>
-              <h3 className="text-white font-semibold">Current Streak</h3>
-              <p className="text-gray-400 text-sm mt-1">Days in a row</p>
-            </Card>
-
-            <Card className={`p-6 relative overflow-hidden border-2 ${stressAssessment ? 'border-vyoma-green/30' : 'border-vyoma-purple/50 animate-pulse-border'}`}>
-              <div className="flex items-center justify-between mb-4">
-                <div className={`w-12 h-12 bg-gradient-to-br ${stressAssessment?.color || 'from-vyoma-pink to-vyoma-purple'} rounded-xl flex items-center justify-center`}>
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                  </svg>
-                </div>
-                <span className="text-3xl font-bold gradient-text">
-                  {stressAssessment ? `${stressAssessment.score}/40` : '--'}
-                </span>
-              </div>
-              <h3 className="text-white font-semibold">Stress Level</h3>
-              <p className="text-gray-400 text-sm mt-1">
-                {stressAssessment ? `${stressAssessment.level} Stress` : 'Not assessed'}
-              </p>
-              {stressAssessment && (
-                <Link 
-                  to="/stress-assessment?retake=true"
-                  className="absolute bottom-3 right-3 px-3 py-1 bg-vyoma-green/20 hover:bg-vyoma-green/30 text-vyoma-green rounded-lg text-xs font-semibold transition-colors flex items-center space-x-1"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                  <span>Retake</span>
-                </Link>
-              )}
-              {!stressAssessment && (
-                <Link 
-                  to="/stress-assessment"
-                  className="absolute bottom-3 right-3 px-3 py-1 bg-gradient-to-r from-vyoma-purple to-vyoma-pink text-white rounded-lg text-xs font-semibold transition-all hover:shadow-lg hover:shadow-vyoma-purple/50 flex items-center space-x-1"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                  <span>Take Test</span>
-                </Link>
-              )}
-            </Card>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-8">
-              {!stressAssessment && (
+    useEffect(() => {
+        const highStress = latestAssessment && latestAssessment.score > 26;
+        setRecommendations(highStress ? highStressRecommendations : defaultRecommendations);
+    }, [latestAssessment]);
+    
+    const handleStartAssessment = () => {
+        navigate('/stress-assessment');
+    };
+    
+    const currentMonth = new Date().toLocaleString('default', { month: 'long' });
+    
+    const renderAssessmentCard = () => {
+        if (!latestAssessment) {
+            return (
                 <Card className="p-8 bg-gradient-to-r from-vyoma-purple/20 to-vyoma-pink/20 border-2 border-vyoma-purple/50 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-vyoma-purple/20 to-transparent rounded-full blur-3xl" />
-                  <div className="relative z-10">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-14 h-14 bg-gradient-to-br from-vyoma-purple to-vyoma-pink rounded-2xl flex items-center justify-center animate-pulse">
-                          <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                          </svg>
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-vyoma-purple/20 to-transparent rounded-full blur-3xl" />
+                    <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                        <div className="w-20 h-20 bg-gradient-to-br from-vyoma-purple to-vyoma-pink rounded-2xl flex items-center justify-center animate-pulse flex-shrink-0">
+                            <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
                         </div>
-                        <div>
-                          <h3 className="text-2xl font-bold text-white">Take Your Stress Assessment</h3>
-                          <p className="text-gray-400 text-sm mt-1">Understand your mental health status (2-3 minutes)</p>
+                        <div className="flex-grow text-center md:text-left">
+                            <h3 className="text-2xl font-bold text-white">Unlock Your Personalized Dashboard</h3>
+                            <p className="text-gray-300 mt-2 mb-4 max-w-xl">Take the 2-minute PSS-10 stress assessment to understand your current mental state and get tailored VR therapy recommendations.</p>
                         </div>
-                      </div>
-                      <div className="px-3 py-1 bg-red-500/20 text-red-300 rounded-full text-xs font-semibold">
-                        Important
-                      </div>
+                        <button onClick={handleStartAssessment} className="btn-primary flex-shrink-0 px-6 py-3">Start Assessment</button>
                     </div>
-                    <p className="text-gray-300 mb-6">
-                      Complete the PSS-10 scientifically validated questionnaire to receive personalized therapy recommendations and track your progress over time.
-                    </p>
-                    <div className="flex items-center space-x-4">
-                      <Link to="/stress-assessment" className="btn-primary flex items-center space-x-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                        <span>Start Assessment Now</span>
-                      </Link>
-                      <div className="flex items-center space-x-2 text-gray-400 text-sm">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>10 quick questions</span>
-                      </div>
-                    </div>
-                  </div>
                 </Card>
-              )}
+            );
+        }
 
-              {stressAssessment && (
-                <Card className={`p-8 bg-gradient-to-r ${stressAssessment.color} bg-opacity-10 border-2 border-white/10`}>
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center space-x-3">
-                      <div className={`w-14 h-14 bg-gradient-to-br ${stressAssessment.color} rounded-2xl flex items-center justify-center`}>
-                        <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-bold text-white">Your Stress Assessment Results</h3>
-                        <p className="text-gray-400 text-sm mt-1">
-                          Last taken: {new Date(stressAssessment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+        const stressDetails = getStressLevelDetails(latestAssessment.score);
+        const scoreChange = previousAssessment ? latestAssessment.score - previousAssessment.score : null;
+        const radialGradient = `radial-gradient(circle at 30% 50%, ${stressDetails.rawColor}20, transparent 60%)`;
+
+        return (
+            <Card style={{ background: radialGradient }} className={`p-8 bg-gray-900 border border-white/10 overflow-hidden transition-all duration-500`}>
+                <div className="grid md:grid-cols-3 gap-8 items-center">
+                    <div className="md:col-span-1 flex flex-col items-center justify-center text-center">
+                        <div className="w-40 h-40 rounded-full flex flex-col items-center justify-center transition-colors duration-500" style={{ backgroundColor: `${stressDetails.rawColor}25` }}>
+                            <span className="text-6xl font-bold text-white tracking-tighter">{latestAssessment.score}</span>
+                            <span className="text-gray-400 text-lg">/ 40</span>
+                        </div>
+                        <p className="font-semibold text-white mt-3 text-lg">Your PSS Score</p>
+                    </div>
+                    
+                    <div className="md:col-span-2 text-center md:text-left">
+                        <p className={`font-bold uppercase tracking-wider`} style={{ color: stressDetails.rawColor }}>
+                            {stressDetails.category}
                         </p>
-                      </div>
-                    </div>
-                    <Link 
-                      to="/stress-assessment?retake=true"
-                      className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-sm font-semibold transition-all flex items-center space-x-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      <span>Retake Assessment</span>
-                    </Link>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div className="bg-white/5 p-4 rounded-xl">
-                      <div className="text-gray-400 text-sm mb-1">Score</div>
-                      <div className="text-3xl font-bold text-white">{stressAssessment.score}/40</div>
-                    </div>
-                    <div className="bg-white/5 p-4 rounded-xl">
-                      <div className="text-gray-400 text-sm mb-1">Level</div>
-                      <div className={`text-2xl font-bold bg-gradient-to-r ${stressAssessment.color} bg-clip-text text-transparent`}>
-                        {stressAssessment.level}
-                      </div>
-                    </div>
-                    <div className="bg-white/5 p-4 rounded-xl">
-                      <div className="text-gray-400 text-sm mb-1">Range</div>
-                      <div className="text-2xl font-bold text-white">{stressAssessment.category}</div>
-                    </div>
-                  </div>
-                  <p className="text-gray-300 text-sm">{stressAssessment.description}</p>
-                </Card>
-              )}
-
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold text-white">Recommended for You</h2>
-                  <Link to="/therapy" className="text-vyoma-green hover:text-vyoma-lime transition-colors">
-                    View All
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {recommendedSessions.map((session) => (
-                    <Link key={session.id} to={`/therapy/${session.id}`}>
-                      <Card hover={true} className="p-6">
-                        <div className="text-6xl mb-4">{session.thumbnail}</div>
-                        <h3 className="text-xl font-bold text-white mb-2">{session.title}</h3>
-                        <p className="text-gray-400 text-sm mb-4">{session.description}</p>
-                        <div className="flex items-center justify-between">
-                          <span className="text-vyoma-green font-semibold">{session.duration}</span>
-                          <div className="flex items-center space-x-1 text-yellow-400">
-                            {[...Array(5)].map((_, i) => (
-                              <svg key={i} className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                              </svg>
-                            ))}
-                          </div>
+                        <h3 className="text-3xl font-bold text-white mt-2">Assessment Result</h3>
+                        <p className="text-gray-300 mt-3 max-w-lg">{stressDetails.description}</p>
+                        
+                        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-6">
+                            {scoreChange !== null && (
+                                <div className={`flex items-center text-md font-semibold ${scoreChange > 0 ? 'text-red-400' : 'text-green-400'}`}>
+                                    {scoreChange > 0 ? <span>&#9650;</span> : <span>&#9660;</span>}
+                                    <span className="ml-1.5">{Math.abs(scoreChange)} point {scoreChange > 0 ? 'increase' : 'decrease'}</span>
+                                </div>
+                            )}
+                            <button onClick={handleStartAssessment} className="font-semibold py-2 px-5 rounded-lg transition-colors bg-white/10 hover:bg-white/20 text-white">
+                                Retake Assessment
+                            </button>
                         </div>
-                      </Card>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Quick Start */}
-              <Card className="p-8 bg-gradient-to-r from-vyoma-purple/20 to-vyoma-pink/20">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-2xl font-bold text-white mb-2">Ready for a session?</h3>
-                    <p className="text-gray-400 mb-6">Jump back into your favorite therapy</p>
-                    <Link to="/therapy" className="btn-primary">
-                      Start Session
-                    </Link>
-                  </div>
-                  <div className="hidden md:block text-8xl">🧘‍♀️</div>
-                </div>
-              </Card>
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              {/* Recent Activity */}
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-white mb-4">Recent Activity</h3>
-                <div className="space-y-4">
-                  {recentSessions.map((session) => (
-                    <div key={session.id} className="flex items-start space-x-3 pb-4 border-b border-white/10 last:border-0 last:pb-0">
-                      <div className="w-10 h-10 bg-gradient-to-br from-vyoma-purple to-vyoma-pink rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-white font-semibold text-sm">{session.title}</h4>
-                        <p className="text-gray-500 text-xs mt-1">{session.date} • {session.duration}</p>
-                      </div>
                     </div>
-                  ))}
                 </div>
-              </Card>
+            </Card>
+        );
+    };
 
-              {/* Daily Tip */}
-              <Card className="p-6 bg-gradient-to-br from-vyoma-blue/20 to-vyoma-teal/20">
-                <div className="flex items-center space-x-2 mb-3">
-                  <div className="text-2xl">💡</div>
-                  <h3 className="text-lg font-bold text-white">Daily Tip</h3>
+    return (
+        <GridBackground className="min-h-screen">
+            <Navbar transparent={true} />
+            <main className="pt-28 pb-20 px-6">
+                <div className="max-w-7xl mx-auto">
+                    <header className="mb-8">
+                        <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">Welcome back, <span className="gradient-text">{user?.name || 'Friend'}</span></h1>
+                        <p className="text-xl text-gray-400">Your immersive wellness journey continues here.</p>
+                    </header>
+
+                    <section className="mb-12">
+                        {renderAssessmentCard()}
+                    </section>
+
+                    <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                             <Card className="p-6 group relative overflow-hidden">
+                                 <div className="absolute -top-1 -left-1 w-2/3 h-2/3 bg-gradient-to-br from-vyoma-purple to-vyoma-pink opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-3xl"></div>
+                                 <div className="relative">
+                                     <div className="flex items-center justify-between mb-2">
+                                         <h3 className="text-white font-semibold">Mindful Minutes</h3>
+                                         <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-teal-400 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12">
+                                             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                         </div>
+                                     </div>
+                                     <span className="text-4xl font-bold text-white">{stats.totalMinutes}</span>
+                                     <div className="flex items-center text-sm text-teal-400 mt-1"><span>&#9650;</span><span className="ml-1">15% vs last week</span></div>
+                                 </div>
+                             </Card>
+                             <Card className="p-6 group relative overflow-hidden">
+                                 <div className="absolute -top-1 -right-1 w-2/3 h-2/3 bg-gradient-to-bl from-vyoma-purple to-vyoma-pink opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-3xl"></div>
+                                 <div className="relative">
+                                     <div className="flex items-center justify-between mb-2">
+                                         <h3 className="text-white font-semibold">Sessions Taken</h3>
+                                         <div className="w-10 h-10 bg-gradient-to-br from-vyoma-purple to-vyoma-pink rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12">
+                                             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                                         </div>
+                                     </div>
+                                     <span className="text-4xl font-bold text-white">{stats.sessionsCompleted}</span>
+                                     <div className="flex items-center text-sm text-teal-400 mt-1"><span>&#9650;</span><span className="ml-1">+2 vs last week</span></div>
+                                 </div>
+                             </Card>
+                             <Card className="p-6 group relative overflow-hidden">
+                                 <div className="absolute -top-1 -left-1 w-2/3 h-2/3 bg-gradient-to-br from-green-500 to-lime-400 opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-3xl"></div>
+                                 <div className="relative">
+                                     <div className="flex items-center justify-between mb-2">
+                                         <h3 className="text-white font-semibold">{currentMonth} Streak</h3>
+                                         <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-lime-400 rounded-lg flex items-center justify-center">
+                                             <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" /></svg>
+                                         </div>
+                                     </div>
+                                     <span className="text-4xl font-bold text-white">{stats.currentStreak} <span className="text-xl font-medium text-gray-400">days</span></span>
+                                      <div className="flex justify-between items-center mt-2">
+                                          <button onClick={() => setWeekOffset(weekOffset - 1)} className="p-1 rounded-full hover:bg-white/10 transition-colors"><ChevronLeftIcon /></button>
+                                          {Array.from({ length: 7 }).map((_, i) => {
+                                              const baseDate = new Date();
+                                              baseDate.setDate(baseDate.getDate() - (6 - i) + (weekOffset * 7));
+                                              const dayOfMonth = baseDate.getDate();
+                                              const isStreaked = weekOffset === 0 && i >= 7 - stats.currentStreak;
+                                              return (<div key={i} className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${isStreaked ? 'bg-lime-400 text-black' : 'bg-white/10 text-gray-400'}`}>{dayOfMonth}</div>);
+                                          })}
+                                          <button onClick={() => setWeekOffset(weekOffset + 1)} disabled={weekOffset === 0} className="p-1 rounded-full hover:bg-white/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRightIcon /></button>
+                                      </div>
+                                 </div>
+                             </Card>
+                    </section>
+
+                    <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2 space-y-8">
+                            <div>
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className="text-2xl font-bold text-white">Your Next Immersive Experience</h2>
+                                    <button onClick={() => navigate('/therapy')} className="text-lime-400 hover:text-lime-300 transition-colors font-semibold">View All</button>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {recommendations.map((session) => (
+                                        <button key={session.id} onClick={() => navigate(`/therapy/${session.id}`, { state: { session } })} className="group block rounded-2xl overflow-hidden shadow-lg hover:shadow-vyoma-purple/30 transition-all duration-300 transform hover:-translate-y-1 text-left">
+                                            <div className="relative h-64 w-full overflow-hidden">
+                                                <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style={{ backgroundImage: `url(${session.thumbnail})` }} />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                                                <div className="absolute top-4 left-4"><span className="px-3 py-1 bg-black/40 text-white text-xs font-bold rounded-full backdrop-blur-sm border border-white/20">{session.category}</span></div>
+                                                <div className="absolute inset-0 p-5 flex flex-col justify-end">
+                                                    <h3 className="text-xl font-bold text-white leading-tight">{session.title}</h3>
+                                                    <div className="flex items-center justify-between text-gray-300 mt-3">
+                                                        <span className="text-sm font-semibold">{session.duration}</span>
+                                                        <div className="w-10 h-10 bg-lime-400 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform group-hover:scale-110"><PlayIcon /></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <Card className="p-6">
+                                    <h2 className="text-2xl font-bold text-white mb-4">Your Progress</h2>
+                                    <div className="h-80">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart
+                                                data={stressChartData}
+                                                margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                                            >
+                                                <defs>
+                                                    <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="5%" stopColor="var(--vyoma-purple)" stopOpacity={0.8}/>
+                                                        <stop offset="95%" stopColor="var(--vyoma-pink)" stopOpacity={0.1}/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+                                                <XAxis dataKey="day" stroke="rgba(255, 255, 255, 0.5)" />
+                                                <YAxis stroke="rgba(255, 255, 255, 0.5)" />
+                                                <Tooltip content={<CustomTooltip />} />
+                                                <Area type="monotone" dataKey="score" stroke="var(--vyoma-purple)" fill="url(#colorGradient)" strokeWidth={2} />
+                                            </AreaChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </Card>
+                            </div>
+
+                        </div>
+                        
+                        <aside className="space-y-6">
+                            <Card className="p-6">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h3 className="text-xl font-bold text-white">Recent Activity</h3>
+                                    <CalendarIcon />
+                                </div>
+                                <div className="space-y-2">
+                                    {recommendations.slice(0, 3).map((session, index) => (
+                                        <button key={index} onClick={() => navigate(`/therapy/${session.id}`, { state: { session } })} className="w-full text-left p-2 hover:bg-white/5 rounded-lg transition-colors">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center space-x-4">
+                                                    <div className="p-3 bg-gray-800 rounded-xl">
+                                                        <PlayIcon />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-semibold text-white">{session.title}</p>
+                                                        <p className="text-sm text-gray-400">{session.category} &bull; {session.duration}</p>
+                                                    </div>
+                                                </div>
+                                                <RightArrowIcon />
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </Card>
+                            <Card className="p-6">
+                                <h3 className="text-xl font-bold text-white mb-4">Things To Do</h3>
+                                <div className="space-y-4">
+                                    {thingsToDoData.map((item, index) => (
+                                        <div key={index} className="flex space-x-4">
+                                            <div className="flex-shrink-0 mt-1"><CheckCircleIcon /></div>
+                                            <div>
+                                                <p className="font-bold text-lime-400">{item.time}: <span className="text-white font-semibold">{item.title}</span></p>
+                                                <p className="text-gray-400 text-sm">{item.description}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </Card>
+                             <Card className="p-6 relative overflow-hidden bg-gradient-to-br from-gray-900 to-blue-500/30 border border-blue-500/50">
+                                  <div className="flex items-start justify-between">
+                                      <div>
+                                          <p className="text-sm font-bold text-blue-400 uppercase">VR Therapy Principle</p>
+                                          <h3 className="text-2xl font-bold text-white mt-1">The Power of Presence</h3>
+                                          <p className="text-gray-400 mt-2 text-sm max-w-xs">Presence is the feeling of 'being there' in a virtual world. This deep immersion makes therapeutic exercises feel real and highly effective.</p>
+                                      </div>
+                                      <div className="p-3 bg-blue-500/30 rounded-lg"><BrainIcon /></div>
+                                  </div>
+                             </Card>
+                        </aside>
+                    </section>
+
+                    <section className="mt-12">
+                             <Card className="p-8 bg-gradient-to-r from-vyoma-purple/40 to-gray-900/30">
+                                  <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+                                      <div className="text-center md:text-left">
+                                          <h2 className="text-3xl font-bold text-white">Ready for a session?</h2>
+                                          <p className="text-gray-300 mt-2 mb-6">Jump back into your favorite therapy.</p>
+                                          <button onClick={() => navigate('/therapy')} className="bg-lime-400 hover:bg-lime-300 text-black font-bold py-3 px-8 rounded-full transition-colors duration-300">Start Session</button>
+                                      </div>
+                                      <div className="text-7xl md:text-8xl"><span>🧘‍♀️</span></div>
+                                  </div>
+                             </Card>
+                    </section>
                 </div>
-                <p className="text-gray-300 text-sm">
-                  Practice the 4-7-8 breathing technique: Inhale for 4 seconds, hold for 7, exhale for 8. Repeat 3 times for instant calm.
-                </p>
-              </Card>
-
-              {/* Progress Chart Placeholder */}
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-white mb-4">Your Progress</h3>
-                <div className="h-48 flex items-center justify-center bg-white/5 rounded-lg">
-                  <div className="text-center">
-                    <svg className="w-16 h-16 mx-auto text-vyoma-green mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    <p className="text-gray-400 text-sm">Chart visualization coming soon</p>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <Footer />
-      
-      <style>{`
-        @keyframes pulse-border {
-          0%, 100% {
-            border-color: rgba(168, 85, 247, 0.5);
-            box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4);
-          }
-          50% {
-            border-color: rgba(236, 72, 153, 0.8);
-            box-shadow: 0 0 20px 5px rgba(236, 72, 153, 0.3);
-          }
-        }
-        .animate-pulse-border {
-          animation: pulse-border 2s ease-in-out infinite;
-        }
-      `}</style>
-    </GridBackground>
-  );
+            </main>
+            <Footer />
+            <style jsx global>{`
+                :root { --vyoma-purple: #8B5CF6; --vyoma-pink: #EC4899; }
+                .btn-primary {
+                    background-image: linear-gradient(to right, var(--vyoma-purple), var(--vyoma-pink));
+                    color: white; font-weight: bold; border-radius: 9999px;
+                    transition: all 0.3s ease;
+                    box-shadow: 0 4px 15px 0 rgba(139, 92, 246, 0.4);
+                }
+                .btn-primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 20px 0 rgba(236, 72, 153, 0.5);
+                }
+                .gradient-text {
+                    background: -webkit-linear-gradient(45deg, var(--vyoma-purple), var(--vyoma-pink));
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                }
+            `}</style>
+        </GridBackground>
+    );
 };
 
 export default Dashboard;
+
+//dashboard
+
+

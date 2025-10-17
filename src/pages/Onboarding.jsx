@@ -7,9 +7,10 @@ import { useAuth } from '../context/AuthContext';
 const Onboarding = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [step, setStep] = useState(0); // Start with intro slides (0, 1), then goals (2)
+  const [step, setStep] = useState(0); // Start with intro slides (0, 1), safety (2), then goals (3)
   const [isAnimating, setIsAnimating] = useState(true);
   const [selectedGoals, setSelectedGoals] = useState([]);
+  const [acceptedGuidelines, setAcceptedGuidelines] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -114,9 +115,9 @@ const Onboarding = () => {
     <div className="min-h-screen bg-vyoma-dark py-12 px-6">
       <div className="max-w-4xl mx-auto">
         {/* Progress Dots - Show for intro slides */}
-        {step < 2 && (
+        {step < 3 && (
           <div className="flex justify-center gap-2 mb-8">
-            {[0, 1, 2].map((dotStep) => (
+            {[0, 1, 2, 3].map((dotStep) => (
               <div
                 key={dotStep}
                 className={`h-2 rounded-full transition-all ${
@@ -217,9 +218,191 @@ const Onboarding = () => {
           </div>
         )}
 
-        {/* Step 2: Goals Selection */}
+        {/* Step 2: Safety Guidelines & Warnings */}
         {step === 2 && (
-          <div key="step-2" className={`space-y-8 transition-all duration-500 ${isAnimating ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          <div key="step-2" className={`space-y-6 transition-all duration-500 ${isAnimating ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <div className="text-center mb-8">
+              <div className="mb-6 flex justify-center">
+                <div className="w-20 h-20 rounded-full bg-amber-500/20 flex items-center justify-center">
+                  <svg className="w-12 h-12 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+              </div>
+              <h1 className="text-4xl font-bold text-white mb-4">
+                Safety & <span className="gradient-text">Usage Guidelines</span>
+              </h1>
+              <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+                Please review these important safety guidelines before using VR therapy
+              </p>
+            </div>
+
+            <Card className="p-6 md:p-8 max-w-4xl mx-auto">
+              <div className="space-y-6 max-h-[50vh] overflow-y-auto pr-2 custom-scrollbar">
+                
+                {/* Motion Sickness Warning */}
+                <div className="bg-amber-500/10 border-2 border-amber-500/30 rounded-xl p-5">
+                  <div className="flex items-start space-x-3">
+                    <svg className="w-6 h-6 text-amber-500 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                      <h3 className="text-xl font-bold text-amber-500 mb-2">Motion Sickness & Discomfort</h3>
+                      <p className="text-gray-300 text-sm leading-relaxed">
+                        Some users may experience motion sickness, dizziness, nausea, or disorientation. If you feel uncomfortable, <strong>stop immediately</strong> and take a break. Start with shorter sessions (5-10 minutes) and gradually increase duration as you adapt.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* General Safety Guidelines */}
+                <div>
+                  <h3 className="text-xl font-bold text-white mb-4 flex items-center">
+                    <svg className="w-6 h-6 text-vyoma-green mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    General Safety Guidelines
+                  </h3>
+                  <ul className="space-y-3 text-gray-300">
+                    <li className="flex items-start space-x-3">
+                      <svg className="w-5 h-5 text-vyoma-green flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span><strong>Clear Space:</strong> Ensure you have a safe, obstacle-free area before starting VR sessions</span>
+                    </li>
+                    <li className="flex items-start space-x-3">
+                      <svg className="w-5 h-5 text-vyoma-green flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span><strong>Seated Experience:</strong> We recommend sitting or staying stationary during therapy sessions</span>
+                    </li>
+                    <li className="flex items-start space-x-3">
+                      <svg className="w-5 h-5 text-vyoma-green flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span><strong>Take Breaks:</strong> Rest for 10-15 minutes after every 30 minutes of VR use</span>
+                    </li>
+                    <li className="flex items-start space-x-3">
+                      <svg className="w-5 h-5 text-vyoma-green flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span><strong>Stop if Uncomfortable:</strong> Discontinue use if you experience eye strain, headaches, or fatigue</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* For Adults */}
+                <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-5">
+                  <h3 className="text-lg font-bold text-blue-400 mb-3 flex items-center">
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    For Adults
+                  </h3>
+                  <ul className="space-y-2 text-gray-300 text-sm">
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-400">•</span>
+                      <span>Consult a doctor before use if you have heart conditions, seizures, or severe anxiety disorders</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-400">•</span>
+                      <span>Do not use VR while under the influence of alcohol or drugs</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-400">•</span>
+                      <span>Pregnant women should consult healthcare providers before VR use</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-400">•</span>
+                      <span>This is a complementary tool, not a replacement for professional mental health care</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* For Children */}
+                <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-5">
+                  <h3 className="text-lg font-bold text-purple-400 mb-3 flex items-center">
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    For Children & Adolescents (Ages 13+)
+                  </h3>
+                  <ul className="space-y-2 text-gray-300 text-sm">
+                    <li className="flex items-start space-x-2">
+                      <span className="text-purple-400">•</span>
+                      <span><strong>Parental supervision required</strong> for users under 18 years old</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-purple-400">•</span>
+                      <span>Limit sessions to 15-20 minutes with frequent breaks</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-purple-400">•</span>
+                      <span>Monitor for any signs of discomfort or unusual behavior after use</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-purple-400">•</span>
+                      <span>Not recommended for children under 13 due to ongoing vision development</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-purple-400">•</span>
+                      <span>Professional guidance recommended for therapeutic use with minors</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Emergency Notice */}
+                <div className="bg-red-500/10 border-2 border-red-500/30 rounded-xl p-5">
+                  <div className="flex items-start space-x-3">
+                    <svg className="w-6 h-6 text-red-500 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                      <h3 className="text-lg font-bold text-red-500 mb-2">Emergency Support</h3>
+                      <p className="text-gray-300 text-sm leading-relaxed">
+                        If you're experiencing a mental health crisis, <strong>please seek immediate help</strong>. Contact emergency services (911) or the National Suicide Prevention Lifeline at <strong>988</strong>. Vyoma is a wellness tool and not for crisis intervention.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Acceptance Checkbox */}
+              <div className="mt-6 pt-6 border-t border-white/10">
+                <label className="flex items-start space-x-3 cursor-pointer group">
+                  <input
+                    type="checkbox"
+                    checked={acceptedGuidelines}
+                    onChange={(e) => setAcceptedGuidelines(e.target.checked)}
+                    className="mt-1 w-5 h-5 rounded border-2 border-vyoma-green/50 bg-transparent checked:bg-vyoma-green checked:border-vyoma-green focus:ring-2 focus:ring-vyoma-green/50 cursor-pointer"
+                  />
+                  <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+                    I have read and understood the safety guidelines and usage recommendations. I acknowledge that VR therapy is a complementary wellness tool and not a substitute for professional medical advice or emergency services.
+                  </span>
+                </label>
+              </div>
+            </Card>
+
+            <div className="flex justify-between max-w-4xl mx-auto">
+              <Button onClick={() => setStep(1)} variant="secondary" className="px-6 py-3">
+                Back
+              </Button>
+              <Button 
+                onClick={() => setStep(3)} 
+                variant="primary"
+                disabled={!acceptedGuidelines}
+                className="px-8 py-3"
+              >
+                I Understand - Continue
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Goals Selection */}
+        {step === 3 && (
+          <div key="step-3" className={`space-y-8 transition-all duration-500 ${isAnimating ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
             <div className="text-center mb-12">
               <h1 className="text-5xl font-bold text-white mb-4">
                 Set Your <span className="gradient-text">Wellness Goals</span>
@@ -258,7 +441,7 @@ const Onboarding = () => {
             </Card>
 
             <div className="flex justify-between">
-              <Button onClick={() => setStep(1)} variant="secondary">
+              <Button onClick={() => setStep(2)} variant="secondary">
                 Back
               </Button>
               <Button 
@@ -272,6 +455,23 @@ const Onboarding = () => {
           </div>
         )}
       </div>
+
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(191, 255, 0, 0.05);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(191, 255, 0, 0.3);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(191, 255, 0, 0.5);
+        }
+      `}</style>
     </div>
   );
 };

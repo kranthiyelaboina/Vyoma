@@ -67,6 +67,8 @@ const UserSchema = new mongoose.Schema({
       description: String,
     },
   ],
+  // Optionally include userId if needed
+  // userId: { type: String, unique: true, sparse: true }
 });
 
 module.exports = mongoose.model('User', UserSchema);

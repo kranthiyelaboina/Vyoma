@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import Card from '../components/Card';
 import SpotlightCard from '../components/SpotlightCard';
 import GridBackground from '../components/GridBackground';
+import { useAuth } from '../context/AuthContext'; // Import useAuth
 
 export const therapySessions = [ 
   {
@@ -330,6 +331,7 @@ export const therapySessions = [
 const TherapySelection = () => {
   const [filter, setFilter] = useState('all');
   const navigate = useNavigate();
+  const { user } = useAuth(); // Access user from AuthContext
 
   const categories = [
     { id: 'all', label: 'All Sessions' },
@@ -342,6 +344,45 @@ const TherapySelection = () => {
   const filteredSessions = filter === 'all' 
     ? therapySessions 
     : therapySessions.filter(s => s.category === filter);
+
+  const handleStartSession = async (session) => {
+    if (!user || !user.displayName) {
+      console.warn('User not logged in. Cannot log activity.');
+      // Optionally, you could redirect to login or show a message to the user
+      alert('Please log in to start a session and track your activity!');
+      navigate('/login');
+      return;
+    }
+
+    const activityData = {
+      name: user.displayName,
+      id: session.id,
+      title: session.title,
+      category: session.category,
+      duration: session.duration,
+      completedAt: new Date().toISOString()
+    };
+
+    try {
+      const response = await fetch('http://localhost:5000/api/assessment/activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activityData)
+      });
+
+      if (response.ok) {
+        navigate(`/therapy/${session.id}`, { state: { session } });
+      } else {
+        console.error(`Failed to log activity. Server responded with: ${response.status}`);
+        // Still navigate even if logging fails, so user can proceed
+        navigate(`/therapy/${session.id}`, { state: { session } });
+      }
+    } catch (error) {
+      console.error('Error sending activity data:', error);
+      // Still navigate even if API call fails, so user can proceed
+      navigate(`/therapy/${session.id}`, { state: { session } });
+    }
+  };
 
   return (
     <GridBackground className="min-h-screen">
@@ -452,7 +493,7 @@ const TherapySelection = () => {
                     </div>
 
                     <button 
-                      onClick={() => navigate(`/therapy/${session.id}`, { state: { session } })}
+                      onClick={() => handleStartSession(session)} // Call handleStartSession
                       className="w-full btn-primary"
                     >
                       Start Session
@@ -478,4 +519,3 @@ const TherapySelection = () => {
 };
 
 export default TherapySelection;
-//therapypage

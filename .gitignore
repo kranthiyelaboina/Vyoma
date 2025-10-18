@@ -124,3 +124,9 @@ docs/.vitepress/cache
 *.bak
 *.backup
 *~
+
+node_modules/
+.env
+vyoma-tts-key.json
+*.log
+.DS_Store

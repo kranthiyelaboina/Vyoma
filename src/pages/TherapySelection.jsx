@@ -491,15 +491,14 @@ const TherapySelection = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const categories = [
-    { id: 'all', label: 'All Sessions' },
-    { id: 'guided-meditation', label: 'Guided Meditation' },
-    { id: 'relaxation', label: 'Relaxation' },
-    { id: 'nature', label: 'Nature' },
-    { id: 'sleep', label: 'Sleep' },
-  ];
-
-  const filteredSessions = useMemo(() => {
+  const categories = [
+    { id: 'all', label: 'All Sessions' },
+    { id: 'voice-therapy', label: '🎙️ Voice Therapy' },
+    { id: 'guided-meditation', label: 'Guided Meditation' },
+    { id: 'relaxation', label: 'Relaxation' },
+    { id: 'nature', label: 'Nature' },
+    { id: 'sleep', label: 'Sleep' },
+  ];  const filteredSessions = useMemo(() => {
     if (isParentalMode) {
       return therapySessions.filter(s => s.category === 'children');
     }
@@ -510,43 +509,47 @@ const TherapySelection = () => {
     return adultSessions.filter(s => s.category === filter);
   }, [filter, isParentalMode]);
 
-  const handleStartSession = async (session) => {
-    if (!user || !user.displayName) {
-      console.warn('User not logged in. Cannot log activity.');
-      alert('Please log in to start a session and track your activity!');
-      navigate('/login');
-      return;
-    }
+  const handleStartSession = async (session) => {
+    // Check if it's voice therapy - redirect directly without login check
+    if (session.isVoiceTherapy) {
+      navigate('/voice-therapy');
+      return;
+    }
 
-    const activityData = {
-      name: user.displayName,
-      id: session.id,
-      title: session.title,
-      category: session.category,
-      duration: session.duration,
-      completedAt: new Date().toISOString()
-    };
+    if (!user || !user.displayName) {
+      console.warn('User not logged in. Cannot log activity.');
+      alert('Please log in to start a session and track your activity!');
+      navigate('/login');
+      return;
+    }
 
-    try {
-      const response = await fetch('http://localhost:5000/api/assessment/activity', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(activityData)
-      });
+    const activityData = {
+      name: user.displayName,
+      id: session.id,
+      title: session.title,
+      category: session.category,
+      duration: session.duration,
+      completedAt: new Date().toISOString()
+    };
 
-      if (response.ok) {
-        navigate(`/therapy/${session.id}`, { state: { session } });
-      } else {
-        console.error(`Failed to log activity. Server responded with: ${response.status}`);
-        navigate(`/therapy/${session.id}`, { state: { session } });
-      }
-    } catch (error) {
-      console.error('Error sending activity data:', error);
-      navigate(`/therapy/${session.id}`, { state: { session } });
-    }
-  };
-  
-  const handleToggleParentalMode = () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/assessment/activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activityData)
+      });
+
+      if (response.ok) {
+        navigate(`/therapy/${session.id}`, { state: { session } });
+      } else {
+        console.error(`Failed to log activity. Server responded with: ${response.status}`);
+        navigate(`/therapy/${session.id}`, { state: { session } });
+      }
+    } catch (error) {
+      console.error('Error sending activity data:', error);
+      navigate(`/therapy/${session.id}`, { state: { session } });
+    }
+  };  const handleToggleParentalMode = () => {
     setIsParentalMode(!isParentalMode);
     setFilter('all'); // Reset main filter when toggling
   };

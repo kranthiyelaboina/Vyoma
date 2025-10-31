@@ -6,6 +6,8 @@
 
 Vyoma is a cutting-edge, immersive VR therapy website built with React + Vite that delivers browser-based mental wellness sessions with seamless YouTube video integration. The platform adopts the visual design language inspired by TRIPP, featuring deep purples, vibrant gradients, and aurora-like aesthetics.
 
+Live Site: https://vyoma-theta.vercel.app/
+
 ## ✨ Features
 
 ### Core Functionality
